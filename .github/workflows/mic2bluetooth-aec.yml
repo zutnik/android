@@ -3,6 +3,8 @@ name: Build Mic2Bluetooth AEC APK
 on:
   push:
     branches: [ mic2bluetooth-aec-build ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
