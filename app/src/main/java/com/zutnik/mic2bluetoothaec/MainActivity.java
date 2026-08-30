@@ -1,6 +1,7 @@
 package com.zutnik.mic2bluetoothaec;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioDeviceInfo;
@@ -10,12 +11,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.*;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private static final int REQ = 42;
     private AudioLoopback loopback;
     private Switch lowLatency;
@@ -81,11 +77,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void ensurePermissionAndStart() {
-        boolean micMissing = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED;
-        boolean btMissing = lowLatency.isChecked() && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED;
+        boolean micMissing = checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED;
+        boolean btMissing = lowLatency.isChecked() && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED;
         if (micMissing || btMissing) {
-            if (lowLatency.isChecked()) ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.BLUETOOTH_CONNECT}, REQ);
-            else ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ);
+            if (lowLatency.isChecked()) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.BLUETOOTH_CONNECT}, REQ);
+            else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ);
         } else startLoopback();
     }
 
@@ -124,10 +120,10 @@ public class MainActivity extends AppCompatActivity {
         output.setText(match == null ? "Bluetooth output: not detected" : "Bluetooth output: " + match.getProductName());
     }
 
-    @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ) {
-            boolean ok = true;
+            boolean ok = grantResults.length > 0;
             for (int r : grantResults) if (r != PackageManager.PERMISSION_GRANTED) ok = false;
             if (ok) startLoopback(); else status.setText("Microphone/Bluetooth permission denied");
         }
